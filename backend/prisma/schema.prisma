@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Order {
+  id              String   @id @default(cuid())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // enum বাদ → string
+  status          String   @default("PENDING")
+  orderType       String
+  totalAmount     Int
+
+  customerName    String
+  customerPhone   String
+  customerAddress String?
+  notes           String?
+
+  stripeSessionId String?
+  stripePaymentId String?
+
+  items           OrderItem[]
+}
+
+model OrderItem {
+  id      String @id @default(cuid())
+  orderId String
+  name    String
+  price   Int
+  qty     Int
+
+  order   Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+model MenuCategory {
+  id    String @id @default(cuid())
+  name  String @unique
+  sort  Int    @default(0)
+
+  items MenuItem[]
+}
+
+model MenuItem {
+  id          String  @id @default(cuid())
+  categoryId  String
+  name        String
+  desc        String
+  imageUrl    String?
+  price       Int     // stored in pence
+  isAvailable Boolean @default(true)
+  sort        Int     @default(0)
+
+  category    MenuCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId])
+}
